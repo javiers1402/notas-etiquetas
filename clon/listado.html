@@ -56,20 +56,58 @@
         </aside>
 
         <main class="contenido-principal">
-            <section class="barra-filtros" aria-label="Filtros de exploración">
-                <div class="grupo-filtros" id="filtros-estado">
-                    <button type="button" class="btn" data-filtro-estado="activa">Activas</button>
-                    <button type="button" class="btn" data-filtro-estado="archivada">Archivadas</button>
-                    <button type="button" class="btn" data-filtro-estado="papelera">Papelera</button>
-                    <button type="button" class="btn" data-filtro-estado="todas">Todas</button>
+            <form class="editor-detalle color-default" id="form-detalle">
+                <div class="tarjeta-cabecera">
+                    <a class="btn" href="./index.html">← Volver al muro</a>
+                    <button type="button" class="btn" id="btn-detalle-fijar">Fijar nota</button>
                 </div>
 
-                <button type="button" class="btn" id="btn-cambiar-vista">Vista: Cuadrícula</button>
-            </section>
+                <input type="text" id="detalle-titulo" placeholder="Título de la nota" required />
+                <textarea id="detalle-cuerpo" placeholder="Soporta **negrita**, *cursiva* y `código`..."
+                    required></textarea>
 
-            <section class="seccion-notas">
-                <h1 class="seccion-encabezado" id="titulo-listado">Explorando notas</h1>
-                <div class="rejilla-notas" id="contenedor-listado"></div>
+                <div>
+                    <p class="seccion-encabezado">Vista previa Markdown</p>
+                    <div class="vista-previa-md" id="detalle-preview"></div>
+                </div>
+
+                <div>
+                    <label for="detalle-etiquetas" class="seccion-encabezado">
+                        Etiquetas jerárquicas (ej. universidad/lenguaje-3, git)
+                    </label>
+                    <input type="text" id="detalle-etiquetas" placeholder="ej. universidad/lenguaje-3, git" />
+                </div>
+
+                <div class="captura-controles">
+                    <div class="paleta-colores" id="selector-color-detalle" role="radiogroup"
+                        aria-label="Color de la nota">
+                        <button type="button" class="color-circulo color-default" data-color="default"
+                            title="Blanco"></button>
+                        <button type="button" class="color-circulo color-menta" data-color="menta"
+                            title="Menta"></button>
+                        <button type="button" class="color-circulo color-cielo" data-color="cielo"
+                            title="Cielo"></button>
+                        <button type="button" class="color-circulo color-arena" data-color="arena"
+                            title="Arena"></button>
+                        <button type="button" class="color-circulo color-lavanda" data-color="lavanda"
+                            title="Lavanda"></button>
+                        <button type="button" class="color-circulo color-coral" data-color="coral"
+                            title="Coral"></button>
+                    </div>
+
+                    <div class="grupo-filtros">
+                        <button type="button" class="btn" id="btn-detalle-archivar">Archivar</button>
+                        <button type="button" class="btn btn-peligro" id="btn-detalle-papelera">Papelera</button>
+                        <button type="submit" class="btn btn-primario">Guardar cambios</button>
+                    </div>
+                </div>
+
+                <p id="detalle-feedback" class="tarjeta-cuerpo"></p>
+            </form>
+
+            <section class="historial-panel" aria-label="Historial de versiones de la nota">
+                <h2 class="seccion-encabezado">Historial de versiones</h2>
+                <ul class="historial-lista" id="lista-historial"></ul>
             </section>
         </main>
     </div>
