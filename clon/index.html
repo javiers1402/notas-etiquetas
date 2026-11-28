@@ -1,19 +1,104 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recreación · Inicio</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <header>
-      <!-- Tu marca, no la del sitio original -->
-    </header>
-    <main>
-      <!-- Pantalla 1 de 3 -->
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notas y Etiquetas · Muro principal</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body data-pagina="inicio">
+  <header class="encabezado">
+    <a class="marca" href="./index.html">
+      <span class="marca-icono" aria-hidden="true">N</span>
+      <span>Notas y Etiquetas</span>
+    </a>
+
+    <form class="buscador" id="form-busqueda" role="search">
+      <input type="search" id="input-busqueda" placeholder="Buscar por título, contenido o etiqueta..."
+        aria-label="Buscar notas" />
+    </form>
+
+    <nav class="nav-superior" aria-label="Pantallas principales">
+      <a class="nav-enlace activo" href="./index.html">Inicio</a>
+      <a class="nav-enlace" href="./listado.html">Explorar</a>
+      <a class="nav-enlace" href="./detalle.html">Editor</a>
+    </nav>
+  </header>
+
+  <div class="contenedor-app">
+    <aside class="barra-lateral" aria-label="Navegación lateral">
+      <p class="menu-titulo">Vistas</p>
+      <ul class="menu-lista">
+        <li>
+          <a class="menu-btn activo" href="./index.html">
+            <span>Notas activas</span>
+            <span id="contador-activas">0</span>
+          </a>
+        </li>
+        <li>
+          <a class="menu-btn" href="./listado.html?estado=archivada">
+            <span>Archivadas</span>
+            <span id="contador-archivadas">0</span>
+          </a>
+        </li>
+        <li>
+          <a class="menu-btn" href="./listado.html?estado=papelera">
+            <span>Papelera</span>
+            <span id="contador-papelera">0</span>
+          </a>
+        </li>
+      </ul>
+
+      <p class="menu-titulo">Etiquetas</p>
+      <ul class="menu-lista" id="lista-etiquetas-sidebar"></ul>
+    </aside>
+
+    <main class="contenido-principal">
+      <section class="captura-rapida" aria-label="Crear una nota rápida">
+        <form id="form-nueva-nota">
+          <input type="text" id="nueva-titulo" placeholder="Título de la nota..." required />
+          <textarea id="nueva-cuerpo" placeholder="Añade una nota rápida..." required></textarea>
+
+          <div class="captura-controles">
+            <div class="captura-campos-extra">
+              <input type="text" id="nueva-etiquetas" class="input-etiqueta" placeholder="Etiquetas (ej. estudio, git)"
+                aria-label="Etiquetas separadas por coma" />
+
+              <div class="paleta-colores" id="selector-color-nueva" role="radiogroup" aria-label="Color de la nota">
+                <button type="button" class="color-circulo color-default seleccionado" data-color="default"
+                  title="Blanco"></button>
+                <button type="button" class="color-circulo color-menta" data-color="menta" title="Menta"></button>
+                <button type="button" class="color-circulo color-cielo" data-color="cielo" title="Cielo"></button>
+                <button type="button" class="color-circulo color-arena" data-color="arena" title="Arena"></button>
+                <button type="button" class="color-circulo color-lavanda" data-color="lavanda" title="Lavanda"></button>
+                <button type="button" class="color-circulo color-coral" data-color="coral" title="Coral"></button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primario">Guardar nota</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="seccion-notas" id="bloque-fijadas">
+        <h2 class="seccion-encabezado">Fijadas</h2>
+        <div class="rejilla-notas" id="contenedor-fijadas"></div>
+      </section>
+
+      <section class="seccion-notas">
+        <h2 class="seccion-encabezado">Otras notas</h2>
+        <div class="rejilla-notas" id="contenedor-otras"></div>
+      </section>
     </main>
-    <footer></footer>
-    <script src="./main.js"></script>
-  </body>
+  </div>
+
+  <footer class="pie-pagina">
+    Notas y Etiquetas · Recreación Sprint 1 (HTML, CSS y JS puro)
+  </footer>
+
+  <script src="./main.js"></script>
+</body>
+
 </html>
