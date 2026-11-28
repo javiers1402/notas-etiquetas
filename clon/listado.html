@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notas y Etiquetas · Explorar</title>
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body data-pagina="listado">
+    <header class="encabezado">
+        <a class="marca" href="./index.html">
+            <span class="marca-icono" aria-hidden="true">N</span>
+            <span>Notas y Etiquetas</span>
+        </a>
+
+        <form class="buscador" id="form-busqueda" role="search">
+            <input type="search" id="input-busqueda" placeholder="Filtrar en esta vista..."
+                aria-label="Filtrar notas" />
+        </form>
+
+        <nav class="nav-superior" aria-label="Pantallas principales">
+            <a class="nav-enlace" href="./index.html">Inicio</a>
+            <a class="nav-enlace activo" href="./listado.html">Explorar</a>
+            <a class="nav-enlace" href="./detalle.html">Editor</a>
+        </nav>
+    </header>
+
+    <div class="contenedor-app">
+        <aside class="barra-lateral" aria-label="Navegación lateral">
+            <p class="menu-titulo">Vistas</p>
+            <ul class="menu-lista">
+                <li>
+                    <a class="menu-btn" href="./index.html">
+                        <span>Notas activas</span>
+                        <span id="contador-activas">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="menu-btn" data-estado-link="archivada" href="./listado.html?estado=archivada">
+                        <span>Archivadas</span>
+                        <span id="contador-archivadas">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="menu-btn" data-estado-link="papelera" href="./listado.html?estado=papelera">
+                        <span>Papelera</span>
+                        <span id="contador-papelera">0</span>
+                    </a>
+                </li>
+            </ul>
+
+            <p class="menu-titulo">Etiquetas</p>
+            <ul class="menu-lista" id="lista-etiquetas-sidebar"></ul>
+        </aside>
+
+        <main class="contenido-principal">
+            <section class="barra-filtros" aria-label="Filtros de exploración">
+                <div class="grupo-filtros" id="filtros-estado">
+                    <button type="button" class="btn" data-filtro-estado="activa">Activas</button>
+                    <button type="button" class="btn" data-filtro-estado="archivada">Archivadas</button>
+                    <button type="button" class="btn" data-filtro-estado="papelera">Papelera</button>
+                    <button type="button" class="btn" data-filtro-estado="todas">Todas</button>
+                </div>
+
+                <button type="button" class="btn" id="btn-cambiar-vista">Vista: Cuadrícula</button>
+            </section>
+
+            <section class="seccion-notas">
+                <h1 class="seccion-encabezado" id="titulo-listado">Explorando notas</h1>
+                <div class="rejilla-notas" id="contenedor-listado"></div>
+            </section>
+        </main>
+    </div>
+
+    <footer class="pie-pagina">
+        Notas y Etiquetas · Recreación Sprint 1 (HTML, CSS y JS puro)
+    </footer>
+
+    <script src="./main.js"></script>
+</body>
+
+</html>

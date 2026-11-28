@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notas y Etiquetas · Editor de nota</title>
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body data-pagina="detalle">
+    <header class="encabezado">
+        <a class="marca" href="./index.html">
+            <span class="marca-icono" aria-hidden="true">N</span>
+            <span>Notas y Etiquetas</span>
+        </a>
+
+        <nav class="nav-superior" aria-label="Pantallas principales">
+            <a class="nav-enlace" href="./index.html">Inicio</a>
+            <a class="nav-enlace" href="./listado.html">Explorar</a>
+            <a class="nav-enlace activo" href="./detalle.html">Editor</a>
+        </nav>
+    </header>
+
+    <div class="contenedor-app">
+        <aside class="barra-lateral" aria-label="Navegación lateral">
+            <p class="menu-titulo">Vistas</p>
+            <ul class="menu-lista">
+                <li>
+                    <a class="menu-btn" href="./index.html">
+                        <span>Notas activas</span>
+                        <span id="contador-activas">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="menu-btn" href="./listado.html?estado=archivada">
+                        <span>Archivadas</span>
+                        <span id="contador-archivadas">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="menu-btn" href="./listado.html?estado=papelera">
+                        <span>Papelera</span>
+                        <span id="contador-papelera">0</span>
+                    </a>
+                </li>
+            </ul>
+
+            <p class="menu-titulo">Etiquetas</p>
+            <ul class="menu-lista" id="lista-etiquetas-sidebar"></ul>
+        </aside>
+
+        <main class="contenido-principal">
+            <form class="editor-detalle color-default" id="form-detalle">
+                <div class="tarjeta-cabecera">
+                    <a class="btn" href="./index.html">← Volver al muro</a>
+                    <button type="button" class="btn" id="btn-detalle-fijar">Fijar nota</button>
+                </div>
+
+                <input type="text" id="detalle-titulo" placeholder="Título de la nota" required />
+                <textarea id="detalle-cuerpo" placeholder="Escribe el contenido de tu nota..." required></textarea>
+
+                <div>
+                    <label for="detalle-etiquetas" class="seccion-encabezado">Etiquetas (separadas por coma)</label>
+                    <input type="text" id="detalle-etiquetas" placeholder="ej. universidad, lenguaje-3" />
+                </div>
+
+                <div class="captura-controles">
+                    <div class="paleta-colores" id="selector-color-detalle" role="radiogroup"
+                        aria-label="Color de la nota">
+                        <button type="button" class="color-circulo color-default" data-color="default"
+                            title="Blanco"></button>
+                        <button type="button" class="color-circulo color-menta" data-color="menta"
+                            title="Menta"></button>
+                        <button type="button" class="color-circulo color-cielo" data-color="cielo"
+                            title="Cielo"></button>
+                        <button type="button" class="color-circulo color-arena" data-color="arena"
+                            title="Arena"></button>
+                        <button type="button" class="color-circulo color-lavanda" data-color="lavanda"
+                            title="Lavanda"></button>
+                        <button type="button" class="color-circulo color-coral" data-color="coral"
+                            title="Coral"></button>
+                    </div>
+
+                    <div class="grupo-filtros">
+                        <button type="button" class="btn" id="btn-detalle-archivar">Archivar</button>
+                        <button type="button" class="btn btn-peligro" id="btn-detalle-papelera">Papelera</button>
+                        <button type="submit" class="btn btn-primario">Guardar cambios</button>
+                    </div>
+                </div>
+
+                <p id="detalle-feedback" class="tarjeta-cuerpo"></p>
+            </form>
+        </main>
+    </div>
+
+    <footer class="pie-pagina">
+        Notas y Etiquetas · Recreación Sprint 1 (HTML, CSS y JS puro)
+    </footer>
+
+    <script src="./main.js"></script>
+</body>
+
+</html>
