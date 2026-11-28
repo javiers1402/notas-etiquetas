@@ -92,7 +92,8 @@
 
 ## 7. Tres mejoras que hice en mi versión (H1.3)
 
-1.
-2.
-3.
-*(Se completará en H1.3 tras implementar el clon en H1.2)*
+1. **Soporte de formato Markdown ligero con vista previa en vivo:** Google Keep restringe las notas a texto plano. En mi versión implementé un renderizador seguro (con escape de caracteres HTML para evitar XSS) que interpreta `**negrita**`, `*cursiva*` y `` `código` `` tanto en las tarjetas del muro como en la vista previa del editor (`detalle.html`).
+
+2. **Etiquetas jerárquicas con filtrado por categoría padre:** Google Keep solo maneja una lista plana de etiquetas. En mi versión las etiquetas admiten rutas como `universidad/lenguaje-3` y `universidad/git`; el menú lateral agrupa automáticamente las subetiquetas y hacer clic en `#universidad` filtra todas las notas de sus subcategorías.
+
+3. **Historial de versiones restaurable por nota:** Google Keep sobrescribe las ediciones sin dejar registro previo. En mi versión cada cambio guardado en `detalle.html` almacena una instantánea con fecha y hora en el historial local de la nota, permitiendo restaurar cualquier versión anterior en un clic.

@@ -578,3 +578,64 @@ body {
         padding: 16px;
     }
 }
+
+/* =========================================
+   Mejoras H1.3: Markdown, jerarquía e historial
+   ========================================= */
+.tarjeta-cuerpo code,
+.vista-previa-md code {
+    background-color: rgba(15, 23, 42, 0.08);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+}
+
+.etiqueta-sub {
+    padding-left: 22px;
+    font-size: 13px;
+    color: var(--color-secundario);
+}
+
+.vista-previa-md {
+    background-color: rgba(255, 255, 255, 0.75);
+    border: 1px dashed var(--color-borde);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--color-primario);
+    min-height: 44px;
+}
+
+.historial-panel {
+    max-width: 720px;
+    margin: 20px auto 0;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-tarjeta);
+    padding: 18px 20px;
+}
+
+.historial-lista {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.historial-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+    background-color: var(--color-fondo);
+}
+
+.historial-meta {
+    font-size: 13px;
+    color: var(--color-secundario);
+}

@@ -1,41 +1,54 @@
-const STORAGE_KEY = "notas_y_etiquetas_v1";
+const STORAGE_KEY = "notas_y_etiquetas_v2";
 
 const NOTAS_INICIALES = [
     {
         id: "n-1",
         titulo: "Checklist Sprint 1 · Lenguaje 3",
-        cuerpo: "1. Ingeniería inversa con 10 capturas\n2. Recrear 3 pantallas en clon/\n3. Probar a 375px y 1280px",
-        etiquetas: ["universidad", "sprint-1"],
+        cuerpo:
+            "**Entregables clave:**\n- Ingeniería inversa con 10 capturas\n- Recrear *3 pantallas* en `clon/`\n- Documentar **3 mejoras** en H1.3",
+        etiquetas: ["universidad/lenguaje-3", "sprint-1"],
         color: "menta",
         fijada: true,
         estado: "activa",
+        historial: [
+            {
+                fecha: "2026-11-28 10:00",
+                titulo: "Borrador Sprint 1",
+                cuerpo: "Pendiente iniciar ingeniería inversa de Google Keep.",
+            },
+        ],
     },
     {
         id: "n-2",
         titulo: "Comandos clave de Git",
-        cuerpo: "git switch -c feat/...\nnpm run check\ngit push -u origin HEAD\ngh pr create --web",
-        etiquetas: ["git", "estudio"],
+        cuerpo:
+            "Crear rama: `git switch -c feat/...`\nValidar: `npm run check`\nSubir y abrir PR: `gh pr create --web`",
+        etiquetas: ["universidad/git", "estudio"],
         color: "cielo",
         fijada: true,
         estado: "activa",
+        historial: [],
     },
     {
         id: "n-3",
-        titulo: "Ideas para mejoras H1.3",
-        cuerpo: "Agregar etiquetas jerárquicas, soporte Markdown ligero y HTML5 semántico real.",
-        etiquetas: ["arquitectura", "ideas"],
+        titulo: "Mejoras implementadas en H1.3",
+        cuerpo:
+            "1. **Markdown ligero** con vista previa\n2. *Etiquetas jerárquicas* con filtro padre\n3. `Historial de versiones` restaurable",
+        etiquetas: ["universidad/arquitectura", "ideas"],
         color: "arena",
         fijada: false,
         estado: "activa",
+        historial: [],
     },
     {
         id: "n-4",
         titulo: "Apuntes de clase pasada",
-        cuerpo: "Revisar cómo funciona Flexbox en la cabecera y el ciclo de vida de notas.",
-        etiquetas: ["universidad"],
+        cuerpo: "Revisar cómo funciona *Flexbox* en la cabecera y el ciclo de vida de notas.",
+        etiquetas: ["universidad/lenguaje-3"],
         color: "lavanda",
         fijada: false,
         estado: "archivada",
+        historial: [],
     },
 ];
 
@@ -43,12 +56,12 @@ function cargarNotas() {
     const guardado = localStorage.getItem(STORAGE_KEY);
     if (!guardado) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(NOTAS_INICIALES));
-        return [...NOTAS_INICIALES];
+        return structuredClone(NOTAS_INICIALES);
     }
     try {
         return JSON.parse(guardado);
     } catch {
-        return [...NOTAS_INICIALES];
+        return structuredClone(NOTAS_INICIALES);
     }
 }
 
@@ -61,6 +74,26 @@ function parsearEtiquetas(texto) {
         .split(",")
         .map((e) => e.trim().toLowerCase())
         .filter(Boolean);
+}
+
+/* Mejora 1: Renderizado seguro de Markdown ligero (escapa HTML primero) */
+function renderMarkdown(texto) {
+    const seguro = texto
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+    return seguro
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\n/g, "<br>");
+}
+
+/* Mejora 2: Coincidencia de etiquetas jerárquicas (padre coincide con padre/hijo) */
+function coincideEtiqueta(etiquetasNota, filtro) {
+    if (!filtro) return true;
+    return etiquetasNota.some((et) => et === filtro || et.startsWith(`${filtro}/`));
 }
 
 function actualizarSidebar(notas) {
@@ -78,22 +111,27 @@ function actualizarSidebar(notas) {
     const lista = document.getElementById("lista-etiquetas-sidebar");
     if (!lista) return;
 
-    const conteo = {};
-    notas
-        .filter((n) => n.estado !== "papelera")
-        .forEach((n) => {
-            n.etiquetas.forEach((et) => {
-                conteo[et] = (conteo[et] || 0) + 1;
-            });
+    const visibles = notas.filter((n) => n.estado !== "papelera");
+    const conjunto = new Set();
+
+    visibles.forEach((n) => {
+        n.etiquetas.forEach((et) => {
+            conjunto.add(et);
+            if (et.includes("/")) {
+                conjunto.add(et.split("/")[0]);
+            }
         });
+    });
 
     lista.innerHTML = "";
-    Object.keys(conteo)
+    Array.from(conjunto)
         .sort()
         .forEach((etiqueta) => {
+            const cantidad = visibles.filter((n) => coincideEtiqueta(n.etiquetas, etiqueta)).length;
+            const esSub = etiqueta.includes("/");
             const li = document.createElement("li");
-            li.innerHTML = `<a class="menu-btn" href="./listado.html?etiqueta=${encodeURIComponent(etiqueta)}">
-        <span>#${etiqueta}</span><span>${conteo[etiqueta]}</span>
+            li.innerHTML = `<a class="menu-btn ${esSub ? "etiqueta-sub" : ""}" href="./listado.html?etiqueta=${encodeURIComponent(etiqueta)}">
+        <span>${esSub ? "↳ " : "#"}${etiqueta}</span><span>${cantidad}</span>
       </a>`;
             lista.appendChild(li);
         });
@@ -115,7 +153,7 @@ function crearTarjetaHTML(nota) {
       <a class="tarjeta-titulo" href="./detalle.html?id=${encodeURIComponent(nota.id)}">${nota.titulo}</a>
       ${nota.estado === "activa" ? `<button type="button" class="accion-mini" data-accion="fijar" data-id="${nota.id}">${textoFijar}</button>` : ""}
     </div>
-    <p class="tarjeta-cuerpo">${nota.cuerpo}</p>
+    <div class="tarjeta-cuerpo">${renderMarkdown(nota.cuerpo)}</div>
     <div class="etiquetas-lista">${chips}</div>
     <div class="tarjeta-acciones">
       <a class="accion-mini" href="./detalle.html?id=${encodeURIComponent(nota.id)}">Editar</a>
@@ -230,6 +268,7 @@ function iniciarInicio() {
             color: colorSeleccionado,
             fijada: false,
             estado: "activa",
+            historial: [],
         });
         guardarNotas(notas);
         formNueva.reset();
@@ -270,7 +309,7 @@ function iniciarListado() {
 
         const filtradas = notas.filter((n) => {
             if (estadoActual !== "todas" && n.estado !== estadoActual) return false;
-            if (etiquetaActual && !n.etiquetas.includes(etiquetaActual)) return false;
+            if (!coincideEtiqueta(n.etiquetas, etiquetaActual)) return false;
             if (!busqueda) return true;
             const texto = `${n.titulo} ${n.cuerpo} ${n.etiquetas.join(" ")}`.toLowerCase();
             return texto.includes(busqueda);
@@ -314,7 +353,7 @@ function iniciarListado() {
 }
 
 /* =========================================
-   Pantalla 3: Detalle (Editor focalizado)
+   Pantalla 3: Detalle (Editor + Historial)
    ========================================= */
 function iniciarDetalle() {
     const params = new URLSearchParams(window.location.search);
@@ -324,21 +363,47 @@ function iniciarDetalle() {
     const idBuscado = params.get("id");
     const nota = notas.find((n) => n.id === idBuscado) || notas[0];
     if (!nota) return;
+    if (!Array.isArray(nota.historial)) nota.historial = [];
 
     const form = document.getElementById("form-detalle");
     const inputTitulo = document.getElementById("detalle-titulo");
     const inputCuerpo = document.getElementById("detalle-cuerpo");
+    const previewMd = document.getElementById("detalle-preview");
     const inputEtiquetas = document.getElementById("detalle-etiquetas");
     const btnFijar = document.getElementById("btn-detalle-fijar");
     const btnArchivar = document.getElementById("btn-detalle-archivar");
     const btnPapelera = document.getElementById("btn-detalle-papelera");
     const feedback = document.getElementById("detalle-feedback");
+    const listaHistorial = document.getElementById("lista-historial");
 
     let colorActual = nota.color || "default";
+
+    /* Mejora 3: Renderizar historial y restaurar versiones */
+    function pintarHistorial() {
+        listaHistorial.innerHTML = "";
+        if (!nota.historial.length) {
+            listaHistorial.innerHTML = `<li class="historial-meta">Aún no hay versiones anteriores. Edita y guarda la nota para registrar un punto de restauración.</li>`;
+            return;
+        }
+
+        nota.historial.forEach((version, indice) => {
+            const li = document.createElement("li");
+            li.className = "historial-item";
+            li.innerHTML = `
+        <div>
+          <strong>${version.titulo}</strong>
+          <p class="historial-meta">${version.fecha}</p>
+        </div>
+        <button type="button" class="btn" data-restaurar="${indice}">Restaurar</button>
+      `;
+            listaHistorial.appendChild(li);
+        });
+    }
 
     function pintarFormulario() {
         inputTitulo.value = nota.titulo;
         inputCuerpo.value = nota.cuerpo;
+        previewMd.innerHTML = renderMarkdown(nota.cuerpo);
         inputEtiquetas.value = nota.etiquetas.join(", ");
         form.className = `editor-detalle color-${colorActual}`;
         btnFijar.textContent = nota.fijada ? "Desfijar nota" : "Fijar nota";
@@ -347,7 +412,12 @@ function iniciarDetalle() {
         document.querySelectorAll("#selector-color-detalle .color-circulo").forEach((b) => {
             b.classList.toggle("seleccionado", b.dataset.color === colorActual);
         });
+        pintarHistorial();
     }
+
+    inputCuerpo.addEventListener("input", () => {
+        previewMd.innerHTML = renderMarkdown(inputCuerpo.value);
+    });
 
     configurarPaleta("selector-color-detalle", (color) => {
         colorActual = color;
@@ -377,13 +447,38 @@ function iniciarDetalle() {
 
     form.addEventListener("submit", (e) => {
         e.preventDefault();
-        nota.titulo = inputTitulo.value.trim();
-        nota.cuerpo = inputCuerpo.value.trim();
+        const nuevoTitulo = inputTitulo.value.trim();
+        const nuevoCuerpo = inputCuerpo.value.trim();
+
+        if (nuevoTitulo !== nota.titulo || nuevoCuerpo !== nota.cuerpo) {
+            nota.historial.unshift({
+                fecha: new Date().toLocaleString("es-VE", { dateStyle: "short", timeStyle: "short" }),
+                titulo: nota.titulo,
+                cuerpo: nota.cuerpo,
+            });
+        }
+
+        nota.titulo = nuevoTitulo;
+        nota.cuerpo = nuevoCuerpo;
         nota.etiquetas = parsearEtiquetas(inputEtiquetas.value);
         nota.color = colorActual;
         guardarNotas(notas);
         actualizarSidebar(notas);
-        feedback.textContent = "Cambios guardados correctamente.";
+        pintarFormulario();
+        feedback.textContent = "Cambios guardados y versión anterior registrada en el historial.";
+    });
+
+    listaHistorial.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-restaurar]");
+        if (!btn) return;
+        const version = nota.historial[Number(btn.dataset.restaurar)];
+        if (!version) return;
+
+        nota.titulo = version.titulo;
+        nota.cuerpo = version.cuerpo;
+        guardarNotas(notas);
+        pintarFormulario();
+        feedback.textContent = `Versión del ${version.fecha} restaurada.`;
     });
 
     pintarFormulario();
