@@ -1,93 +1,118 @@
-# PRD · <Nombre de tu producto>
+# PRD · Notas y Etiquetas
 
-> Documento de requisitos del producto (Product Requirements Document).
-> Complétalo en el Sprint 0 (historia H0.3) y pide la aprobación del profesor en un Issue.
-> Cada requisito funcional (RF) se convierte en un Issue con la plantilla "Historia de usuario".
+**Versión:** 0.3.0 (PRD consolidado + Modelo ER · Sprint 2)  
+**Autor:** Javier Silva  
+**Profesor:** Jeison Pernía  
+**Materia:** Lenguaje de Programación · 2026  
+**Sitio de referencia:** Google Keep  
 
-| Campo | Valor |
-| --- | --- |
-| Alumno | |
-| Proyecto n.º | |
-| Sitio de referencia | |
-| Compañero revisor | |
-| URL desplegada | (se completa en el Sprint 5) |
+---
 
-## 1. Problema
+## 1. Visión del producto
 
-¿Qué problema real resuelve y a quién le duele? (3 a 5 líneas)
+**Notas y Etiquetas** es una aplicación web para captura rápida y organización de conocimiento personal y técnico. Toma la velocidad de entrada y claridad visual de **Google Keep** (tarjetas de colores pastel, fijado, archivo, papelera y búsqueda inmediata) y la reinventa con una arquitectura full-stack en **TypeScript, Node.js, Express y PostgreSQL**, agregando capacidades pensadas para estudiantes y desarrolladores.
 
-## 2. Usuarios
+---
 
-- **Usuario principal:** quién es, qué necesita, desde qué dispositivo entra.
-- **Usuario secundario:**
+## 2. Usuarios objetivo
 
-## 3. Objetivo y métrica de éxito
+- **Estudiantes y desarrolladores:** necesitan capturar apuntes, comandos y listas de tareas sin fricción, pero con formato legible, organización escalable y respaldo de cambios.
+- **Administrador del sistema:** gestiona cuentas y supervisa la operación general (rol preparado para el módulo de autenticación y autorización).
 
-Ejemplo: «Un bodeguero registra una venta en menos de 10 segundos».
+---
 
-## 4. Alcance del MVP
+## 3. Requisitos funcionales (RF)
 
-Entre 5 y 8 funcionalidades que SÍ entran este semestre.
+- **RF-01 · Gestión de notas (CRUD):** crear, leer, editar, fijar, archivar, enviar a papelera, restaurar y eliminar definitivamente notas.
+- **RF-02 · Etiquetado flexible y jerárquico:** asignar múltiples etiquetas a cada nota con soporte para rutas `padre/hijo` (por ejemplo, `universidad/lenguaje-3`), permitiendo filtrar por categoría padre.
+- **RF-03 · Formato Markdown ligero:** renderizar negritas, cursivas y fragmentos de código con vista previa en vivo y escape de HTML para prevenir XSS.
+- **RF-04 · Listas de verificación (Checklists):** gestionar elementos individuales marcables y ordenables dentro de una nota.
+- **RF-05 · Historial de versiones por nota:** registrar instantáneas previas al editar una nota y permitir restaurar versiones anteriores de forma atómica.
+- **RF-06 · Búsqueda y ordenamiento:** buscar por título, cuerpo o etiqueta, y ordenar colecciones de forma eficiente.
+- **RF-07 · Importación y exportación:** importar y exportar notas en formatos estándar (CSV / JSON) y registrar operaciones en log con descriptores de archivo.
+- **RF-08 · Autenticación y roles:** registro, inicio de sesión y rutas protegidas diferenciando roles (`user` y `admin`).
+- **RF-09 · Visualización gráfica:** estadísticas y relaciones de notas/etiquetas renderizadas con Canvas o SVG.
 
-1.
-2.
-3.
+---
 
-### Funcionalidades → carpetas de `src/` (screaming architecture)
+## 4. Requisitos no funcionales (RNF)
 
-Cada funcionalidad del alcance será una carpeta en `src/`. Nómbralas en inglés y en plural.
+- **Arquitectura:** *Screaming architecture* en `src/` organizada por dominio de negocio (`src/notes`, `src/labels`, etc.), validada automáticamente por pruebas unitarias.
+- **Persistencia:** PostgreSQL en Docker con migraciones SQL versionadas y consultas parametrizadas escritas a mano (sin ORM) para prevenir inyección SQL.
+- **Calidad y tipado:** TypeScript estricto sin `any`, ESLint, pruebas unitarias, de integración contra `app_test` y E2E con Playwright en CI (GitHub Actions).
+- **Usabilidad y accesibilidad:** HTML5 semántico y diseño responsivo verificado en móvil (375 px) y escritorio (1280 px).
+- **Operación:** configuración por variables de entorno (`.env`), modo `DEBUG` y cierre ordenado ante señales `SIGINT`/`SIGTERM`.
 
-| Funcionalidad | Carpeta |
-| --- | --- |
-| Ejemplo: ventas | `src/sales` |
-| | |
+---
 
-## 5. Fuera de alcance
+## 5. Mejoras implementadas frente al sitio de referencia (Sprint 1 · H1.3)
 
-Lo que NO vas a construir.
+1. **Formato Markdown ligero con vista previa en vivo y protección XSS:** supera la limitación de texto plano de Google Keep.
+2. **Etiquetas jerárquicas (`padre/hijo`):** supera la taxonomía plana de Keep permitiendo filtrar subcategorías desde la etiqueta raíz.
+3. **Historial de versiones restaurable por nota:** evita la sobrescritura destructiva permitiendo volver a estados previos con fecha y hora.
 
--
+---
 
-## 6. Requisitos funcionales
+## 6. Modelo Entidad-Relación (H10.1)
 
-| ID | Requisito | Prioridad (alta, media, baja) |
-| --- | --- | --- |
-| RF-01 | | |
-| RF-02 | | |
-
-## 7. Requisitos no funcionales
-
-- Responsive, móvil primero (375 px y 1280 px).
-- Lighthouse ≥ 90 en Accesibilidad y Buenas prácticas.
-- 0 errores en la consola del navegador.
-- Funciona con 10.000 registros sin congelarse.
-
-## 8. Modelo de datos
-
-Diagrama entidad-relación y tablas PostgreSQL con tipos, claves y restricciones.
-GitHub dibuja diagramas Mermaid; edita este ejemplo:
+El esquema relacional de **Notas y Etiquetas** en PostgreSQL consta de **6 tablas** y una relación **muchos a muchos (M:N)** entre `notes` y `labels` resuelta mediante la tabla pivote `note_labels`.
 
 ```mermaid
 erDiagram
-  CLIENTE ||--o{ PEDIDO : hace
-  PEDIDO ||--|{ LINEA_PEDIDO : contiene
-  PRODUCTO ||--o{ LINEA_PEDIDO : aparece_en
-  CLIENTE {
+  users ||--o{ notes : "crea"
+  users ||--o{ labels : "define"
+  notes ||--o{ note_labels : "tiene"
+  labels ||--o{ note_labels : "clasifica"
+  notes ||--o{ checklist_items : "contiene"
+  notes ||--o{ note_versions : "registra"
+
+  users {
     int id PK
-    text nombre
-    text telefono
+    text email UK "NOT NULL"
+    text name "NOT NULL"
+    text password_hash "NOT NULL"
+    text role "CHECK (user|admin)"
+    timestamptz created_at "NOT NULL"
   }
-  PEDIDO {
+
+  notes {
     int id PK
-    int cliente_id FK
-    timestamptz creado_en
+    int user_id FK "NOT NULL"
+    text title "NOT NULL"
+    text body "NOT NULL"
+    text color "DEFAULT default"
+    boolean is_pinned "DEFAULT false"
+    text status "CHECK (activa|archivada|papelera)"
+    timestamptz created_at "NOT NULL"
+    timestamptz updated_at "NOT NULL"
   }
-```
 
-## 9. Reto técnico distintivo
+  labels {
+    int id PK
+    int user_id FK "NOT NULL"
+    text name "NOT NULL (soporta padre/hijo)"
+    text color "DEFAULT default"
+    timestamptz created_at "NOT NULL"
+  }
 
-El que te tocó en el catálogo y cómo piensas resolverlo.
+  note_labels {
+    int note_id PK,FK
+    int label_id PK,FK
+    timestamptz assigned_at "NOT NULL"
+  }
 
-## 10. Riesgos y preguntas abiertas
+  checklist_items {
+    int id PK
+    int note_id FK "NOT NULL"
+    text content "NOT NULL"
+    boolean is_checked "DEFAULT false"
+    int position "CHECK (>= 0)"
+  }
 
--
+  note_versions {
+    int id PK
+    int note_id FK "NOT NULL"
+    text title "NOT NULL"
+    text body "NOT NULL"
+    timestamptz created_at "NOT NULL"
+  }
