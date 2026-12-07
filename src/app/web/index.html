@@ -14,22 +14,38 @@
     </header>
 
     <main>
-      <section aria-labelledby="new-task-title">
-        <h2 id="new-task-title">Nueva tarea</h2>
-        <form id="task-form" novalidate>
-          <label for="task-title">Título</label>
+      <section aria-labelledby="new-note-title">
+        <h2 id="new-note-title">Nueva nota</h2>
+        <form id="note-form" novalidate>
+          <label for="note-title">Título</label>
           <div class="row">
-            <input id="task-title" name="title" type="text" maxlength="120" required autocomplete="off" />
-            <button type="submit">Agregar</button>
+            <input id="note-title" name="title" type="text" maxlength="160" required autocomplete="off" />
+            <button type="submit">Guardar nota</button>
           </div>
-          <p id="form-error" class="error" role="alert"></p>
+          <label for="note-body">Contenido (Markdown ligero)</label>
+          <textarea id="note-body" name="body" rows="2" placeholder="Escribe una idea..."></textarea>
+          <p id="note-error" class="error" role="alert"></p>
         </form>
       </section>
 
-      <section aria-labelledby="list-title">
-        <h2 id="list-title">Tareas <span id="task-count" class="count"></span></h2>
-        <ul id="task-list" class="task-list"></ul>
-        <p id="empty-state" class="muted" hidden>Todavía no hay tareas.</p>
+      <section aria-labelledby="notes-title">
+        <h2 id="notes-title">Notas <span id="note-count" class="count"></span></h2>
+        <ul id="note-list" class="task-list"></ul>
+        <p id="note-empty" class="muted" hidden>Todavía no hay notas.</p>
+      </section>
+
+      <section aria-labelledby="labels-title">
+        <h2 id="labels-title">Etiquetas <span id="label-count" class="count"></span></h2>
+        <form id="label-form" novalidate>
+          <label for="label-name">Nueva etiqueta (soporta padre/hijo)</label>
+          <div class="row">
+            <input id="label-name" name="name" type="text" maxlength="80" placeholder="universidad/lenguaje-3" required autocomplete="off" />
+            <button type="submit">Crear etiqueta</button>
+          </div>
+          <p id="label-error" class="error" role="alert"></p>
+        </form>
+        <ul id="label-list" class="task-list"></ul>
+        <p id="label-empty" class="muted" hidden>Todavía no hay etiquetas.</p>
       </section>
     </main>
 
