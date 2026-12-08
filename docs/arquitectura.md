@@ -16,3 +16,12 @@ Este proyecto utiliza **screaming architecture**: al abrir `src/` se entiende de
 3. `src/shared/` no importa nada de `src/notes/` ni `src/labels/`.
 4. Ninguna funcionalidad importa nada de `src/app/`.
 5. La funcionalidad de ejemplo `src/tasks/` fue eliminada y reemplazada.
+
+## Build de producción (Vite · H2.3)
+
+Al ejecutar `npm run build` (`vite build`), Vite transforma el código fuente de `src/app/web/` y genera la carpeta `dist/web/` que Express sirve en producción:
+
+1. **Transpilación:** convierte TypeScript (`main.ts`, `note.view.ts`, `label.view.ts`) a JavaScript estándar para navegadores.
+2. **Empaquetado (Bundling) y Tree-Shaking:** agrupa los módulos ES importados en un único archivo JS y elimina código no utilizado.
+3. **Minificación:** elimina espacios, comentarios y acorta nombres de variables para reducir el peso de descarga.
+4. **Content Hashing:** añade un hash único a los nombres de los archivos (`index-XXXX.js`, `index-YYYY.css`) para invalidar la caché del navegador automáticamente cuando cambia el código.
