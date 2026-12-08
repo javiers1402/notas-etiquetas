@@ -22,22 +22,23 @@ afterAll(async () => {
   await pool.end();
 });
 
-describe('API /api/notes y /api/labels', () => {
+describe('API REST /api/notes y /api/labels (H5.1)', () => {
   it('GET /api/health responde ok', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok' });
   });
 
-  it('crea una nota y la devuelve en la lista', async () => {
+  it('POST y GET /api/notes crean una nota, la listan y la consultan por id', async () => {
     const created = await request(app)
       .post('/api/notes')
-      .send({ title: 'Estudiar SQL', body: 'Practicar **JOIN** y transacciones' });
+      .send({ title: 'Estudiar SQL', body: 'Practicar **JOIN** y transacciones', color: 'cielo' });
     expect(created.status).toBe(201);
     expect(created.body).toMatchObject({
       id: 1,
       title: 'Estudiar SQL',
       body: 'Practicar **JOIN** y transacciones',
+      color: 'cielo',
       isPinned: false,
       status: 'activa',
     });
@@ -45,27 +46,35 @@ describe('API /api/notes y /api/labels', () => {
     const list = await request(app).get('/api/notes');
     expect(list.status).toBe(200);
     expect(list.body).toHaveLength(1);
+
+    const byId = await request(app).get('/api/notes/1');
+    expect(byId.status).toBe(200);
+    expect(byId.body).toMatchObject({ id: 1, title: 'Estudiar SQL' });
   });
 
-  it('rechaza un título vacío con 400', async () => {
+  it('POST /api/notes rechaza un título vacío con 400', async () => {
     const res = await request(app).post('/api/notes').send({ title: '   ' });
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('Datos no válidos');
   });
 
-  it('edita una nota existente y permite fijarla', async () => {
+  it('PUT /api/notes/:id edita una nota existente y responde 404 si no existe', async () => {
     await request(app).post('/api/notes').send({ title: 'Original' });
     const res = await request(app)
       .put('/api/notes/1')
-      .send({ title: 'Editada', body: 'Texto actualizado', isPinned: true });
+      .send({ title: 'Editada', body: 'Texto actualizado', isPinned: true, status: 'archivada' });
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ title: 'Editada', isPinned: true });
+    expect(res.body).toMatchObject({ title: 'Editada', isPinned: true, status: 'archivada' });
+
+    const missing = await request(app).put('/api/notes/999').send({ title: 'No existe' });
+    expect(missing.status).toBe(404);
   });
 
-  it('elimina una nota y luego responde 404', async () => {
+  it('DELETE /api/notes/:id elimina una nota y responde 404 si ya no existe', async () => {
     await request(app).post('/api/notes').send({ title: 'Temporal' });
     expect((await request(app).delete('/api/notes/1')).status).toBe(204);
     expect((await request(app).get('/api/notes/1')).status).toBe(404);
+    expect((await request(app).delete('/api/notes/1')).status).toBe(404);
   });
 
   it('no permite inyección SQL en el título: se guarda como texto', async () => {
